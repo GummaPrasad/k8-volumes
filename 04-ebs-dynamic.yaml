@@ -1,35 +1,39 @@
+# Request storage dynamically instead of creating a PV manually.
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
   name: ebs-dynamic
 spec:
   accessModes:
-    - ReadWriteOnce
-  storageClassName: roboshop-ebs
+    - ReadWriteOnce # Allow the volume to be mounted by one node at a time.
+  storageClassName: roboshop-ebs # Use this provisioner to create the EBS volume.
   resources:
     requests:
-      storage: 4Gi
+      storage: 4Gi # Requested EBS volume size.
 ---
+# Run nginx and attach the dynamically provisioned volume.
 apiVersion: v1
 kind: Pod
 metadata:
   name: nginx
   labels:
-    purpose: ebs-dynamic
+    purpose: ebs-dynamic # Used by the service selector.
 spec:
   containers:
   - name: nginx
     image: nginx
     volumeMounts:
     - name: nginx-html
-      mountPath: /usr/share/nginx/html
+      mountPath: /usr/share/nginx/html # Store nginx web data on EBS.
+  # Optional: pin the pod to a specific availability zone.
   # nodeSelector:
   #   topology.kubernetes.io/zone: us-east-1b
   volumes:
   - name: nginx-html
     persistentVolumeClaim:
-      claimName: ebs-dynamic
+      claimName: ebs-dynamic # Connect the PVC to this pod.
 ---
+# Expose nginx externally using an AWS LoadBalancer.
 apiVersion: v1
 kind: Service
 metadata:
