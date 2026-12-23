@@ -13,20 +13,20 @@ spec:
     driver: ebs.csi.aws.com
     fsType: ext4
     volumeHandle: vol-08cd67cedbbc562bc
-# ---
-# # Bind this claim to the named static PV.
-# apiVersion: v1
-# kind: PersistentVolumeClaim
-# metadata:
-#   name: ebs-static
-# spec:
-#   storageClassName: "" # Disable dynamic provisioning.
-#   volumeName: ebs-static
-#   accessModes:
-#     - ReadWriteOnce
-#   resources:
-#     requests:
-#       storage: 8Gi
+---
+# Bind this claim to the named static PV.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: ebs-static
+spec:
+  storageClassName: "" # Disable dynamic provisioning.
+  volumeName: ebs-static
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 8Gi
 # ---
 # # Run nginx with the static EBS volume mounted.
 # apiVersion: v1
